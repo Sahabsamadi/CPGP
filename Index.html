@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Color Point General Printers — Kigali, Rwanda</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#2B1A0E;
+  --ink2:#3D2510;
+  --orange:#E8601A;
+  --orange2:#F07330;
+  --orange3:#C04E0D;
+  --gold:#C8972A;
+  --cream:#FDF6EC;
+  --cream2:#F7EDD8;
+  --cream3:#EDD9A3;
+  --cream4:#E2C97A;
+  --white:#FFFFFF;
+  --gray:#7A6652;
+  --gray2:#9E8B78;
+  /* bright accents */
+  --yellow:#FFD600;
+  --cyan:#00C2D4;
+  --coral:#FF3D5A;
+  --lime:#76C442;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;top:0;left:0;width:10px;height:10px;background:var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;mix-blend-mode:difference}
+.cursor-ring{position:fixed;top:0;left:0;width:36px;height:36px;border:1.5px solid var(--orange);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.18s ease,width 0.3s,height 0.3s,opacity 0.3s;opacity:0.6}
+body:hover .cursor{opacity:1}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--cream);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.8s ease}
+#loader.done{opacity:0;pointer-events:none}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:700;color:var(--ink);letter-spacing:4px;overflow:hidden}
+.loader-logo span{display:inline-block;animation:slideUp 0.7s cubic-bezier(0.16,1,0.3,1) both}
+.loader-logo span:nth-child(1){animation-delay:0.1s}
+.loader-logo span:nth-child(2){animation-delay:0.2s}
+.loader-logo span:nth-child(3){animation-delay:0.3s}
+.loader-sub{font-size:12px;letter-spacing:5px;text-transform:uppercase;color:var(--orange);margin-top:8px;opacity:0;animation:fadeIn 0.5s 0.7s both}
+.loader-bar{width:200px;height:1px;background:rgba(0,0,0,0.12);margin-top:40px;overflow:hidden}
+.loader-fill{height:100%;background:var(--orange);animation:fillBar 1.4s ease forwards}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fillBar{from{width:0}to{width:100%}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 6%;height:76px;display:flex;align-items:center;justify-content:space-between;transition:background 0.4s,border-color 0.4s}
+nav{background:rgba(253,246,236,0.92);backdrop-filter:blur(10px)}nav.scrolled{background:rgba(253,246,236,0.98);border-bottom:1px solid rgba(232,96,26,0.2);backdrop-filter:blur(12px)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-mark{width:38px;height:38px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.nav-logo-mark::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent)}
+.nav-logo-mark svg{width:20px;height:20px;fill:white;position:relative;z-index:1}
+.nav-logo-words{line-height:1.1}
+.nav-logo-words strong{display:block;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--ink);letter-spacing:1px}
+.nav-logo-words small{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:500}
+.nav-menu{display:flex;align-items:center;gap:36px;list-style:none}
+.nav-menu a{font-size:13px;font-weight:500;color:var(--gray);text-decoration:none;letter-spacing:0.5px;transition:color 0.2s;text-transform:uppercase}
+.nav-menu a:hover{color:var(--ink)}
+.nav-quote{background:transparent;border:1px solid var(--orange);color:var(--orange) !important;padding:10px 22px;border-radius:4px;font-size:12px !important;letter-spacing:1.5px !important;transition:background 0.2s !important;text-transform:uppercase !important;font-weight:600 !important}
+.nav-quote:hover{background:var(--orange) !important;color:white !important}
+
+/* INK CANVAS */
+#ink-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.08}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 6% 8%;overflow:hidden;z-index:2}
+/* HERO VIDEO */
+.hero-video-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-video-wrap video{width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-video-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(253,246,236,0.55) 0%,rgba(253,246,236,0.3) 40%,rgba(253,246,236,0.75) 100%)}
+/* IMAGE STYLES */
+.img-placeholder{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.section-img{width:100%;border-radius:8px;overflow:hidden;box-shadow:0 8px 32px rgba(232,96,26,0.12)}
+.section-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s ease}
+.section-img:hover img{transform:scale(1.03)}
+/* GALLERY STRIP */
+.gallery-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 6% 80px;background:var(--cream)}
+.gallery-strip .g-item{border-radius:8px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 4px 18px rgba(232,96,26,0.1)}
+.gallery-strip .g-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s ease}
+.gallery-strip .g-item:hover img{transform:scale(1.06)}
+.gallery-strip .g-item.tall{aspect-ratio:4/5;grid-row:span 1}
+/* ABOUT PHOTO FRAME */
+.about-photo-frame{width:100%;border-radius:8px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 12px 40px rgba(232,96,26,0.15);position:relative;margin-top:28px}
+.about-photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.about-photo-frame .photo-badge{position:absolute;bottom:16px;left:16px;background:var(--orange);color:white;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;border-radius:4px}
+/* SERVICES FEATURE IMG */
+.svc-feature-img{width:100%;aspect-ratio:16/7;overflow:hidden;border-radius:6px;margin-bottom:50px}
+.svc-feature-img img{width:100%;height:100%;object-fit:cover;display:block}
+/* WHY VISUAL IMG */
+.why-img-wrap{width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:6px;margin-top:28px;box-shadow:0 8px 32px rgba(232,96,26,0.12)}
+.why-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s}
+.why-img-wrap:hover img{transform:scale(1.04)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 40%,rgba(232,96,26,0.12) 0%,transparent 60%),radial-gradient(ellipse 50% 70% at 20% 80%,rgba(200,151,42,0.07) 0%,transparent 50%)}
+.hero-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(232,96,26,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(232,96,26,0.07) 1px,transparent 1px);background-size:80px 80px;pointer-events:none}
+.hero-number{position:absolute;right:6%;top:50%;transform:translateY(-50%);font-family:'Cormorant Garamond',serif;font-size:clamp(180px,20vw,280px);font-weight:700;color:rgba(232,96,26,0.04);line-height:1;pointer-events:none;user-select:none;letter-spacing:-10px}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--orange);margin-bottom:28px;display:flex;align-items:center;gap:14px;opacity:0;animation:fadeSlideUp 0.8s 1.8s both}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--orange)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(54px,8vw,110px);font-weight:300;line-height:0.95;letter-spacing:-2px;color:var(--ink);margin-bottom:0}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line-inner{display:block;transform:translateY(110%);animation:revealLine 1s cubic-bezier(0.16,1,0.3,1) both}
+.hero h1 .line:nth-child(1) .line-inner{animation-delay:1.9s}
+.hero h1 .line:nth-child(2) .line-inner{animation-delay:2.05s}
+.hero h1 .line:nth-child(3) .line-inner{animation-delay:2.2s}
+.hero h1 em{font-style:italic;color:var(--yellow)}
+.hero-desc{font-size:16px;color:var(--gray);max-width:480px;line-height:1.75;margin-top:36px;margin-bottom:44px;opacity:0;animation:fadeSlideUp 0.8s 2.5s both;font-weight:400}
+.hero-actions{display:flex;align-items:center;gap:24px;opacity:0;animation:fadeSlideUp 0.8s 2.7s both}
+.btn-hero-primary{background:var(--orange);color:white;padding:16px 36px;border-radius:4px;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:background 0.25s,transform 0.2s;display:inline-flex;align-items:center;gap:10px}
+.btn-hero-primary:hover{background:var(--orange3);transform:translateY(-2px)}
+.btn-hero-primary svg{width:16px;height:16px;transition:transform 0.2s}
+.btn-hero-primary:hover svg{transform:translateX(4px)}
+.btn-hero-ghost{color:var(--gray);font-size:13px;font-weight:500;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;display:flex;align-items:center;gap:8px}
+.btn-hero-ghost::after{content:'';width:30px;height:1px;background:currentColor;transition:width 0.3s}
+.btn-hero-ghost:hover{color:var(--ink)}
+.btn-hero-ghost:hover::after{width:50px}
+.hero-stats-bar{position:absolute;right:6%;bottom:8%;display:flex;flex-direction:column;gap:28px;opacity:0;animation:fadeSlideUp 0.8s 2.9s both}
+.hero-stat{text-align:right}
+.hero-stat-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;color:var(--ink);line-height:1}
+.hero-stat-num span{color:var(--orange)}
+.hero-stat-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gray2);margin-top:2px}
+.hero-scroll{position:absolute;left:6%;bottom:8%;display:flex;align-items:center;gap:12px;opacity:0;animation:fadeSlideUp 0.8s 3s both}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,var(--orange),transparent);animation:scrollPulse 2s infinite}
+.scroll-text{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);writing-mode:vertical-lr}
+@keyframes scrollPulse{0%,100%{opacity:0.4}50%{opacity:1}}
+@keyframes revealLine{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* MARQUEE BAND */
+.marquee-band{background:var(--yellow);padding:18px 0;overflow:hidden;position:relative;z-index:2}
+.marquee-track{display:flex;gap:0;white-space:nowrap;animation:marqueeScroll 25s linear infinite}
+.marquee-item{display:inline-flex;align-items:center;gap:16px;padding:0 28px;font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--ink)}
+.marquee-dot{width:4px;height:4px;background:rgba(0,0,0,0.3);border-radius:50%;flex-shrink:0}
+@keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ABOUT */
+.about{padding:130px 6%;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;position:relative;z-index:2;background:var(--cream2)}
+.about-left{position:relative}
+.about-print-card{background:white;border:1px solid rgba(232,96,26,0.2);border-radius:4px;padding:40px;position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(232,96,26,0.08)}
+.about-print-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--gold))}
+.apc-label{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--orange);margin-bottom:24px}
+.apc-year{font-family:'Cormorant Garamond',serif;font-size:100px;font-weight:700;color:rgba(232,96,26,0.12);line-height:1;position:absolute;right:20px;top:20px}
+.apc-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:14px}
+.apc-body{font-size:14px;color:var(--gray);line-height:1.8;font-weight:400}
+.apc-divider{height:1px;background:rgba(0,0,0,0.08);margin:24px 0}
+.apc-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.apc-meta-item{}
+.apc-meta-num{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:700;color:var(--orange);line-height:1}
+.apc-meta-txt{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray2);margin-top:3px}
+.about-floater{position:absolute;bottom:-30px;right:-30px;width:140px;height:140px;background:var(--orange);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.af-num{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:white;line-height:1}
+.af-txt{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.75);text-align:center;margin-top:2px}
+.about-right{}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--orange);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.section-eyebrow::before{content:'';width:30px;height:1px;background:var(--orange)}
+.section-h{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,54px);font-weight:300;color:var(--ink);line-height:1.15;margin-bottom:22px}
+.section-h strong{font-weight:700}
+.section-h em{font-style:italic;color:var(--orange)}
+.section-body{font-size:15px;color:var(--gray);line-height:1.85;font-weight:400;margin-bottom:20px}
+.timeline{margin-top:40px;display:flex;flex-direction:column;gap:0}
+.tl-row{display:flex;gap:20px;align-items:flex-start;padding-bottom:0}
+.tl-spine{display:flex;flex-direction:column;align-items:center;width:16px;flex-shrink:0}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--orange);flex-shrink:0;position:relative}
+.tl-dot::after{content:'';position:absolute;inset:3px;background:var(--cream2);border-radius:50%}
+.tl-line{width:1px;height:52px;background:linear-gradient(to bottom,rgba(232,96,26,0.4),rgba(232,96,26,0.05))}
+.tl-content{padding-bottom:40px}
+.tl-yr{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--orange);line-height:1;margin-bottom:6px}
+.tl-txt{font-size:13px;color:var(--gray);line-height:1.7;font-weight:400}
+
+/* SERVICES */
+.services{padding:130px 6%;position:relative;z-index:2;background:var(--cream)}
+.services-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:70px;flex-wrap:wrap;gap:30px}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(232,96,26,0.08)}
+.svc-card{background:white;padding:44px 36px;position:relative;overflow:hidden;transition:background 0.3s,box-shadow 0.3s}
+.svc-card:hover{background:var(--cream2);box-shadow:0 4px 24px rgba(232,96,26,0.1)}
+.svc-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
+.svc-card:hover::before{transform:scaleX(1)}
+.svc-num{font-family:'Cormorant Garamond',serif;font-size:60px;font-weight:700;color:rgba(232,96,26,0.1);line-height:1;margin-bottom:-10px;transition:color 0.3s}
+.svc-card:hover .svc-num{color:rgba(232,96,26,0.2)}
+.svc-card:nth-child(1) .svc-num{color:rgba(255,214,0,0.15)}
+.svc-card:nth-child(1):hover .svc-num{color:rgba(255,214,0,0.3)}
+.svc-card:nth-child(1) .svc-icon-wrap{border-color:rgba(255,214,0,0.35)}
+.svc-card:nth-child(1):hover .svc-icon-wrap{border-color:var(--yellow);background:rgba(255,214,0,0.1)}
+.svc-card:nth-child(1) .svc-icon-wrap svg{stroke:var(--yellow)}
+.svc-card:nth-child(1):hover .svc-arrow svg{stroke:var(--yellow)}
+.svc-card:nth-child(2) .svc-num{color:rgba(0,229,255,0.12)}
+.svc-card:nth-child(2):hover .svc-num{color:rgba(0,229,255,0.25)}
+.svc-card:nth-child(2) .svc-icon-wrap{border-color:rgba(0,229,255,0.3)}
+.svc-card:nth-child(2):hover .svc-icon-wrap{border-color:var(--cyan);background:rgba(0,229,255,0.08)}
+.svc-card:nth-child(2) .svc-icon-wrap svg{stroke:var(--cyan)}
+.svc-card:nth-child(2):hover::before{background:var(--cyan)}
+.svc-card:nth-child(2):hover .svc-arrow svg{stroke:var(--cyan)}
+.svc-card:nth-child(3) .svc-num{color:rgba(255,61,90,0.12)}
+.svc-card:nth-child(3):hover .svc-num{color:rgba(255,61,90,0.25)}
+.svc-card:nth-child(3) .svc-icon-wrap{border-color:rgba(255,61,90,0.3)}
+.svc-card:nth-child(3):hover .svc-icon-wrap{border-color:var(--coral);background:rgba(255,61,90,0.08)}
+.svc-card:nth-child(3) .svc-icon-wrap svg{stroke:var(--coral)}
+.svc-card:nth-child(3):hover::before{background:var(--coral)}
+.svc-card:nth-child(3):hover .svc-arrow svg{stroke:var(--coral)}
+.svc-card:nth-child(4) .svc-num{color:rgba(168,255,62,0.1)}
+.svc-card:nth-child(4):hover .svc-num{color:rgba(168,255,62,0.22)}
+.svc-card:nth-child(4) .svc-icon-wrap{border-color:rgba(168,255,62,0.3)}
+.svc-card:nth-child(4):hover .svc-icon-wrap{border-color:var(--lime);background:rgba(168,255,62,0.08)}
+.svc-card:nth-child(4) .svc-icon-wrap svg{stroke:var(--lime)}
+.svc-card:nth-child(4):hover::before{background:var(--lime)}
+.svc-card:nth-child(4):hover .svc-arrow svg{stroke:var(--lime)}
+.svc-icon-wrap{width:54px;height:54px;border:1px solid rgba(232,96,26,0.25);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:border-color 0.3s,background 0.3s}
+.svc-card:hover .svc-icon-wrap{border-color:var(--orange);background:rgba(232,96,26,0.08)}
+.svc-icon-wrap svg{width:24px;height:24px;stroke:var(--orange);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.svc-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:12px;line-height:1.2}
+.svc-body{font-size:13px;color:var(--gray);line-height:1.8;font-weight:400;margin-bottom:20px}
+.svc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.stag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(232,96,26,0.7);border:1px solid rgba(232,96,26,0.2);padding:4px 10px;border-radius:2px;transition:border-color 0.2s,color 0.2s}
+.svc-card:hover .stag{border-color:rgba(232,96,26,0.5);color:var(--orange)}
+.svc-arrow{position:absolute;bottom:30px;right:30px;width:36px;height:36px;border:1px solid rgba(0,0,0,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(-10px);transition:opacity 0.3s,transform 0.3s,border-color 0.2s}
+.svc-card:hover .svc-arrow{opacity:1;transform:translateX(0)}
+.svc-card:hover .svc-arrow{border-color:rgba(232,96,26,0.4)}
+.svc-arrow svg{width:14px;height:14px;stroke:var(--orange);fill:none;stroke-width:2}
+
+/* FULL-BLEED PROCESS */
+.process{padding:130px 6%;position:relative;z-index:2;overflow:hidden}
+.process::before{content:'PRINT';position:absolute;left:-40px;top:50%;transform:translateY(-50%);font-family:'Cormorant Garamond',serif;font-size:300px;font-weight:900;color:rgba(232,96,26,0.06);line-height:1;pointer-events:none;white-space:nowrap}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:70px;position:relative}
+.process-steps::before{content:'';position:absolute;top:28px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(232,96,26,0.3),transparent);z-index:0}
+.proc-step{padding:0 24px;text-align:center;position:relative;z-index:1}
+.proc-circle{width:56px;height:56px;border:1px solid rgba(232,96,26,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;background:white;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--orange);transition:background 0.3s,border-color 0.3s,color 0.3s}
+.proc-step:hover .proc-circle{background:var(--orange);border-color:var(--orange);color:white}
+.proc-step:nth-child(1) .proc-circle{border-color:rgba(255,214,0,0.5);color:var(--yellow)}
+.proc-step:nth-child(1):hover .proc-circle{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.proc-step:nth-child(2) .proc-circle{border-color:rgba(0,229,255,0.5);color:var(--cyan)}
+.proc-step:nth-child(2):hover .proc-circle{background:var(--cyan);border-color:var(--cyan);color:var(--ink)}
+.proc-step:nth-child(3) .proc-circle{border-color:rgba(255,61,90,0.5);color:var(--coral)}
+.proc-step:nth-child(3):hover .proc-circle{background:var(--coral);border-color:var(--coral);color:white}
+.proc-step:nth-child(4) .proc-circle{border-color:rgba(168,255,62,0.5);color:var(--lime)}
+.proc-step:nth-child(4):hover .proc-circle{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.proc-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.proc-desc{font-size:13px;color:var(--gray);line-height:1.7;font-weight:400}
+
+/* PRODUCTS */
+.products{padding:130px 6%;background:var(--cream2);position:relative;z-index:2}
+.products-inner{display:grid;grid-template-columns:1fr 1.4fr;gap:80px;align-items:center}
+.products-list-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(232,96,26,0.1);margin-top:40px}
+.prod-item{background:white;padding:28px 24px;display:flex;align-items:flex-start;gap:16px;transition:background 0.25s}
+.prod-item:hover{background:var(--cream)}
+.prod-ic{width:40px;height:40px;background:rgba(232,96,26,0.12);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;transition:background 0.25s}
+.prod-item:hover .prod-ic{background:rgba(232,96,26,0.2)}
+.prod-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.prod-sub{font-size:12px;color:var(--gray2);line-height:1.5}
+.big-text-visual{position:relative}
+.btv-box{background:var(--orange);border:none;border-radius:4px;padding:50px;position:relative;overflow:hidden}
+.btv-box::after{content:'';position:absolute;bottom:0;right:0;width:200px;height:200px;background:radial-gradient(circle,rgba(232,96,26,0.08),transparent 70%)}
+.btv-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.75);margin-bottom:20px}
+.btv-giant{font-family:'Cormorant Garamond',serif;font-size:clamp(60px,8vw,100px);font-weight:900;color:white;line-height:0.9;margin-bottom:20px;letter-spacing:-3px}
+.btv-giant span{color:var(--yellow)}
+.btv-desc{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.8;font-weight:400;margin-bottom:32px}
+.supply-tags{display:flex;flex-wrap:wrap;gap:8px}
+.sup-tag{padding:8px 16px;border:1px solid rgba(255,255,255,0.3);border-radius:2px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.85);transition:all 0.2s}
+.sup-tag:hover{border-color:white;color:white}
+
+/* WHY US */
+.whyus{padding:130px 6%;position:relative;z-index:2;overflow:hidden}
+.whyus-bg-text{position:absolute;right:-60px;top:50%;transform:translateY(-50%) rotate(-90deg);font-family:'Cormorant Garamond',serif;font-size:200px;font-weight:900;color:rgba(232,96,26,0.03);white-space:nowrap;pointer-events:none}
+.whyus-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:rgba(232,96,26,0.1);margin-top:70px}
+.why-card{background:white;padding:44px;position:relative;overflow:hidden;transition:background 0.3s,box-shadow 0.3s}
+.why-card:hover{background:var(--cream2);box-shadow:0 4px 24px rgba(232,96,26,0.1)}
+.why-card:first-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;background:var(--orange)}
+.why-card:first-child *{color:white!important}
+.why-card:first-child .wc-icon{background:rgba(255,255,255,0.15)!important;border-color:rgba(255,255,255,0.2)!important}
+.wc-icon{width:52px;height:52px;border:1px solid rgba(232,96,26,0.3);background:rgba(232,96,26,0.05);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;transition:all 0.3s}
+.why-card:not(:first-child):hover .wc-icon{border-color:var(--orange);background:rgba(232,96,26,0.15)}
+.wc-icon svg{width:22px;height:22px;stroke:var(--orange);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke 0.3s}
+.why-card:first-child .wc-icon svg{stroke:white}
+.wc-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.wc-body{font-size:13px;color:var(--gray);line-height:1.75;font-weight:400}
+.wc-featured-num{font-family:'Cormorant Garamond',serif;font-size:90px;font-weight:900;line-height:0.9;color:white;margin-bottom:10px}
+.wc-featured-txt{font-size:15px;color:rgba(255,255,255,0.85);line-height:1.6;font-weight:300}
+
+/* TESTIMONIALS */
+.testimonials{padding:130px 6%;background:var(--cream2);position:relative;z-index:2}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.test-card{background:white;border:1px solid rgba(232,96,26,0.12);border-radius:4px;padding:36px;position:relative;transition:border-color 0.3s,box-shadow 0.3s}
+.test-card:hover{border-color:rgba(232,96,26,0.4);box-shadow:0 8px 30px rgba(232,96,26,0.1)}
+.test-quote{font-size:40px;font-family:'Cormorant Garamond',serif;color:var(--orange);line-height:1;margin-bottom:16px;opacity:0.6}
+.test-text{font-size:14px;color:var(--gray);line-height:1.8;font-weight:400;font-style:italic;margin-bottom:24px}
+.test-divider{height:1px;background:rgba(0,0,0,0.07);margin-bottom:20px}
+.test-name{font-size:14px;font-weight:600;color:var(--ink)}
+.test-role{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-top:3px}
+.test-stars{margin-bottom:14px;color:var(--gold);font-size:13px;letter-spacing:2px}
+
+/* CTA BAND */
+.cta-band{padding:120px 6%;background:var(--orange);position:relative;overflow:hidden;z-index:2;text-align:center}
+.cta-band::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;background:rgba(255,255,255,0.06);border-radius:50%}
+.cta-band::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;background:rgba(0,0,0,0.06);border-radius:50%}
+.cta-label{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:12px}
+.cta-label::before,.cta-label::after{content:'';width:30px;height:1px;background:rgba(255,255,255,0.4)}
+.cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,6vw,72px);font-weight:300;color:white;line-height:1.1;margin-bottom:20px;position:relative;z-index:1}
+.cta-title strong{font-weight:700}
+.cta-sub{font-size:16px;color:rgba(255,255,255,0.8);max-width:480px;margin:0 auto 44px;font-weight:300;line-height:1.7;position:relative;z-index:1}
+.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.btn-cta-white{background:white;color:var(--orange);padding:16px 36px;border-radius:4px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:transform 0.2s}
+.btn-cta-white:hover{transform:translateY(-2px)}
+.btn-cta-outline{border:2px solid rgba(255,255,255,0.5);color:white;padding:16px 36px;border-radius:4px;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:border-color 0.2s}
+.btn-cta-outline:hover{border-color:white}
+
+/* CONTACT */
+.contact{padding:130px 6%;display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:start;position:relative;z-index:2;background:var(--cream)}
+.contact-meta{display:flex;flex-direction:column;gap:28px;margin-top:40px}
+.contact-detail{display:flex;gap:18px;align-items:flex-start}
+.cd-icon{width:44px;height:44px;border:1px solid rgba(232,96,26,0.25);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+.contact-detail:hover .cd-icon{background:var(--orange);border-color:var(--orange)}
+.cd-icon svg{width:18px;height:18px;stroke:var(--orange);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke 0.2s}
+.contact-detail:hover .cd-icon svg{stroke:white}
+.cd-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
+.cd-value{font-size:15px;color:var(--ink);font-weight:500}
+.contact-form-wrap{background:white;border:1px solid rgba(232,96,26,0.15);border-radius:4px;padding:50px;position:relative;overflow:hidden;box-shadow:0 10px 50px rgba(232,96,26,0.1)}
+.contact-form-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold),var(--orange))}
+.cf-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--ink);margin-bottom:32px}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cf-group{margin-bottom:20px}
+.cf-group label{display:block;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gray2);margin-bottom:8px;font-weight:600}
+.cf-group input,.cf-group select,.cf-group textarea{width:100%;background:var(--cream2);border:1px solid rgba(232,96,26,0.15);border-radius:4px;padding:13px 16px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color 0.2s,background 0.2s;font-weight:400}
+.cf-group input:focus,.cf-group select:focus,.cf-group textarea:focus{border-color:var(--orange);background:white}
+.cf-group textarea{resize:vertical;min-height:110px}
+.cf-group select option{background:white;color:var(--ink)}
+.cf-submit{width:100%;background:var(--orange);color:white;border:none;padding:16px;border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background 0.25s,transform 0.2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px}
+.cf-submit:hover{background:var(--orange3);transform:translateY(-1px)}
+.cf-submit svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* FOOTER */
+footer{background:#FDF0DC;padding:80px 6% 30px;position:relative;z-index:2;border-top:2px solid rgba(232,96,26,0.15)}
+.footer-top{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:60px;padding-bottom:60px;border-bottom:1px solid rgba(232,96,26,0.15)}
+.footer-brand-desc{font-size:13px;color:var(--gray);line-height:1.8;margin:18px 0 28px;font-weight:400;max-width:280px}
+.footer-social{display:flex;gap:10px}
+.social-btn{width:36px;height:36px;border:1px solid rgba(232,96,26,0.25);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:border-color 0.2s,background 0.2s}
+.social-btn:hover{border-color:var(--orange);background:rgba(232,96,26,0.12)}
+.social-btn svg{width:15px;height:15px;stroke:var(--gray);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke 0.2s}
+.social-btn:hover svg{stroke:var(--orange)}
+.fc-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);margin-bottom:22px;font-weight:600}
+.fc-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.fc-list a{font-size:13px;color:var(--gray);text-decoration:none;transition:color 0.2s;font-weight:400}
+.fc-list a:hover{color:var(--orange)}
+.footer-bottom{padding-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.fb-copy{font-size:12px;color:var(--gray2)}
+.fb-copy span{color:var(--orange);font-weight:600}
+.fb-est{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2)}
+
+/* REVEAL ANIMATION */
+.r{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.r.v{opacity:1;transform:translateY(0)}
+.r-l{opacity:0;transform:translateX(-30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.r-l.v{opacity:1;transform:translateX(0)}
+.r-r{opacity:0;transform:translateX(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.r-r.v{opacity:1;transform:translateX(0)}
+
+@media(max-width:900px){
+  .hero{padding:120px 6% 60px}
+  .hero-stats-bar,.hero-scroll{display:none}
+  .about,.products-inner,.contact{grid-template-columns:1fr;gap:50px}
+  .services-grid,.whyus-grid,.test-grid{grid-template-columns:1fr}
+  .why-card:first-child{grid-column:span 1;grid-template-columns:1fr}
+  .process-steps{grid-template-columns:1fr 1fr;gap:40px}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .cf-row{grid-template-columns:1fr}
+  .nav-menu{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">
+    <span>C</span><span>P</span><span>G</span><span>P</span>
+  </div>
+  <div class="loader-sub">Color Point General Printers</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<canvas id="ink-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 20 20"><path d="M2 4h16v2H2V4zm0 4h16v2H2V8zm0 4h10v2H2v-2zm0 4h6v2H2v-2z"/></svg>
+    </div>
+    <div class="nav-logo-words">
+      <strong>Color Point</strong>
+      <small>General Printers</small>
+    </div>
+  </a>
+  <ul class="nav-menu">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact" class="nav-quote">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- ═══════════════════════════════════════════════════
+       VIDEO BG — replace YOUR_VIDEO.mp4 with your file path
+       e.g. src="assets/hero-video.mp4"
+  ═══════════════════════════════════════════════════ -->
+  <div class="hero-video-wrap">
+    <video autoplay muted loop playsinline poster="YOUR_POSTER_IMAGE.jpg">
+      <source src="intro.MOV" type="video/mp4">
+    </video>
+    <div class="hero-video-overlay"></div>
+  </div>
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-number">22</div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span class="scroll-text">Scroll Down</span></div>
+  <div>
+    <div class="hero-eyebrow">Est. 2003 &nbsp;·&nbsp; Kigali, Rwanda &nbsp;·&nbsp; Since Your Printer</div>
+    <h1>
+      <span class="line"><span class="line-inner">Where Ink</span></span>
+      <span class="line"><span class="line-inner">Meets <em>Mastery.</em></span></span>
+      <span class="line"><span class="line-inner">We Print Rwanda.</span></span>
+    </h1>
+    <p class="hero-desc">Color Point General Printers is Rwanda's premier full-service print house — delivering precision offset & digital printing, branding, packaging, and finishing since 2003.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-hero-primary">
+        Request a Quote
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+      <a href="#services" class="btn-hero-ghost">Our Services</a>
+    </div>
+  </div>
+  <div class="hero-stats-bar">
+    <div class="hero-stat"><div class="hero-stat-num">20<span>+</span></div><div class="hero-stat-label">Years of Print Excellence</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">500<span>+</span></div><div class="hero-stat-label">Satisfied Clients</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">6<span>+</span></div><div class="hero-stat-label">Service Categories</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="marquee-track" id="marquee">
+    <span class="marquee-item">Offset Printing<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Digital Printing<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Branding & Identity<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Large Format Banners<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Packaging Solutions<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Finishing Services<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Stationery & Supplies<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Printing Spare Parts<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Promotional Items<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Offset Printing<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Digital Printing<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Branding & Identity<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Large Format Banners<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Packaging Solutions<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Finishing Services<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Stationery & Supplies<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Printing Spare Parts<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Promotional Items<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left r-l">
+    <div class="about-print-card">
+      <div class="apc-year">03</div>
+      <div class="apc-label">Our Heritage</div>
+      <div class="apc-title">Two Decades of<br/>Print Leadership</div>
+      <div class="apc-body">Born from a passion for print craft, Color Point has grown from a single press into Rwanda's most complete printing and branding house — all without losing the personal touch that built our name.</div>
+      <div class="apc-divider"></div>
+      <div class="apc-meta">
+        <div class="apc-meta-item"><div class="apc-meta-num">2003</div><div class="apc-meta-txt">Year Founded</div></div>
+        <div class="apc-meta-item"><div class="apc-meta-num">2013</div><div class="apc-meta-txt">Rebranded & Expanded</div></div>
+        <div class="apc-meta-item"><div class="apc-meta-num">500+</div><div class="apc-meta-txt">Projects Delivered</div></div>
+        <div class="apc-meta-item"><div class="apc-meta-num">8+</div><div class="apc-meta-txt">Service Lines</div></div>
+      </div>
+    </div>
+    <div class="about-floater"><div class="af-num">22</div><div class="af-txt">Years<br/>Strong</div></div>
+    <!-- ═══════════════════════════════════════════════════
+         IMAGE 1 — About / Heritage photo
+         Suggested: your printing press or team at work
+         Replace: src="YOUR_IMAGE_1.jpg"
+    ═══════════════════════════════════════════════════ -->
+    <div class="about-photo-frame r">
+      <img src="old.jpg" alt="Color Point printing press at work"/>
+      <div class="photo-badge">Since 2003</div>
+    </div>
+  </div>
+  <div class="about-right r-r">
+    <div class="section-eyebrow">Our Story</div>
+    <h2 class="section-h">From <em>Your Printer</em><br/>to <strong>Color Point</strong></h2>
+    <p class="section-body">In 2003, we opened our doors under the name <em>Your Printer</em> — a name that captured exactly who we are: the printer that belongs to you. Every job personal, every client a partner.</p>
+    <p class="section-body">A decade of growth, investment in technology, and an ever-expanding client base led us to evolve. In 2013, <strong>Color Point General Printers</strong> was born — a full-service print powerhouse offering everything under one roof, from the first proof to the final fold.</p>
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-yr">2003</div><div class="tl-txt">Founded as <em>Your Printer</em> in Kigali — offset printing, one press, one team, and an unshakeable commitment to quality.</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-yr">2013</div><div class="tl-txt">Rebranded to <em>Color Point General Printers</em>. Expanded into digital printing, large-format, branding, and finishing services.</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-spine"><div class="tl-dot"></div></div>
+        <div class="tl-content"><div class="tl-yr">Today</div><div class="tl-txt">Rwanda's most comprehensive print house — printing, branding, packaging, stationery, and spare parts all under one roof in Kigali.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div class="r">
+      <div class="section-eyebrow">What We Do</div>
+      <h2 class="section-h" style="margin-bottom:0">Complete Print &<br/><strong>Branding Services</strong></h2>
+    </div>
+    <p class="section-body r" style="max-width:340px;margin:0">Every service you need, every format you require — from the smallest business card to the largest billboard.</p>
+  </div>
+  <!-- ═══════════════════════════════════════════════════
+       IMAGE 2 — Services hero banner
+       Suggested: wide shot of your print floor / machines
+       Replace: src="YOUR_IMAGE_2.jpg"
+  ═══════════════════════════════════════════════════ -->
+  <div class="svc-feature-img r">
+    <img src="offset-printing-ink-scaled.jpg" alt="Color Point print production floor"/>
+  </div>
+  <div class="services-grid r">
+    <div class="svc-card">
+      <div class="svc-num">01</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="18" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="svc-title">Offset Printing</div>
+      <div class="svc-body">Industrial-scale printing with impeccable color accuracy and crisp detail. The gold standard for high-volume runs — books, magazines, brochures, catalogues, and more.</div>
+      <div class="svc-tags"><span class="stag">Books</span><span class="stag">Brochures</span><span class="stag">Catalogues</span><span class="stag">Magazines</span><span class="stag">Newspapers</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">02</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <div class="svc-title">Digital Printing</div>
+      <div class="svc-body">Vibrant, fast-turnaround printing for short runs and personalized materials. Variable data, photo-quality output, and no minimum quantities — ideal for modern marketing.</div>
+      <div class="svc-tags"><span class="stag">Flyers</span><span class="stag">Posters</span><span class="stag">Cards</span><span class="stag">Stickers</span><span class="stag">Photo Books</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">03</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+      </div>
+      <div class="svc-title">Banners & Signage</div>
+      <div class="svc-body">Large-format printing that commands attention. Indoor and outdoor banners, vinyl signage, roll-up stands, event backdrops, and vehicle graphics — built to perform in all conditions.</div>
+      <div class="svc-tags"><span class="stag">Roll-Ups</span><span class="stag">Vinyl</span><span class="stag">Backdrops</span><span class="stag">Flex Banners</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">04</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="svc-title">Branding & Identity</div>
+      <div class="svc-body">End-to-end corporate identity production — business cards, letterheads, branded uniforms, corporate gifts, vehicle branding, and full promotional item suites for any budget.</div>
+      <div class="svc-tags"><span class="stag">Corporate</span><span class="stag">Uniforms</span><span class="stag">Gifts</span><span class="stag">Vehicle Wrap</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">05</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M12 2v6h6M8 13h8M8 17h5"/></svg>
+      </div>
+      <div class="svc-title">Finishing Services</div>
+      <div class="svc-body">The craft that elevates print into a product. Perfect binding, saddle stitching, spiral/spiro binding, stapling, hot lamination, cold lamination, UV coating, die-cutting, and foiling.</div>
+      <div class="svc-tags"><span class="stag">Binding</span><span class="stag">Lamination</span><span class="stag">Spiral</span><span class="stag">Die-Cut</span><span class="stag">Foiling</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">06</div>
+      <div class="svc-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      </div>
+      <div class="svc-title">Packaging Design</div>
+      <div class="svc-body">Custom packaging that sells products before they're even opened. Folding cartons, product boxes, sleeve wraps, labels, and retail-ready packaging with premium finishes.</div>
+      <div class="svc-tags"><span class="stag">Cartons</span><span class="stag">Labels</span><span class="stag">Sleeves</span><span class="stag">Retail</span></div>
+      <div class="svc-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP — 4 images showcasing finished work -->
+<!-- ═══════════════════════════════════════════════════════
+     IMAGES 3 · 4 · 5 · 6
+     Suggested: offset print samples, digital prints,
+     branded merchandise, finished bound books
+     Replace src values with your own file paths
+═══════════════════════════════════════════════════════ -->
+<div class="gallery-strip">
+  <div class="g-item r">
+    <!-- IMAGE 3: offset printed brochures / books -->
+    <img src="books.jpg" alt="Offset printed materials"/>
+  </div>
+  <div class="g-item r" style="transition-delay:0.1s">
+    <!-- IMAGE 4: digital prints / flyers / posters -->
+    <img src="digital.jpg" alt="Digital print samples"/>
+  </div>
+  <div class="g-item r" style="transition-delay:0.2s">
+    <!-- IMAGE 5: branding items / promotional products -->
+    <img src="brandaing.jpg" alt="Branded promotional items"/>
+  </div>
+  <div class="g-item r" style="transition-delay:0.3s">
+    <!-- IMAGE 6: banner / signage / large format -->
+    <img src="Large-Format-Printing.jpg" alt="Large format banner printing"/>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="r">
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-h">From Brief to <strong>Brilliant</strong></h2>
+  </div>
+  <div class="process-steps r">
+    <div class="proc-step">
+      <div class="proc-circle">01</div>
+      <div class="proc-title">Consult</div>
+      <div class="proc-desc">Share your vision, goals, and quantities. We'll advise the best process, materials, and format for your project and budget.</div>
+    </div>
+    <div class="proc-step">
+      <div class="proc-circle">02</div>
+      <div class="proc-title">Design & Proof</div>
+      <div class="proc-desc">Our team prepares files, color-proofs, and samples before any production begins. You approve every detail.</div>
+    </div>
+    <div class="proc-step">
+      <div class="proc-circle">03</div>
+      <div class="proc-title">Produce</div>
+      <div class="proc-desc">Precision printing with quality checks at every stage. Offset or digital — the result is always sharp, vibrant, and consistent.</div>
+    </div>
+    <div class="proc-step">
+      <div class="proc-circle">04</div>
+      <div class="proc-title">Finish & Deliver</div>
+      <div class="proc-desc">Binding, lamination, cutting — every finishing touch applied with care. Then delivered on time, every time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="products-inner">
+    <div class="r-l">
+      <div class="section-eyebrow">Products & Supplies</div>
+      <h2 class="section-h">Stationery,<br/><em>Materials</em> &<br/><strong>Spare Parts</strong></h2>
+      <p class="section-body">Beyond printing services, Color Point is also your trusted supplier for office stationery, printing consumables, and machine spare parts for both offset and digital equipment.</p>
+      <div class="products-list-grid">
+        <div class="prod-item"><div class="prod-ic">📝</div><div><div class="prod-name">Office Stationery</div><div class="prod-sub">Notebooks, files, pens, and complete office supplies</div></div></div>
+        <div class="prod-item"><div class="prod-ic">⚙️</div><div><div class="prod-name">Offset Spare Parts</div><div class="prod-sub">Rollers, blankets, plates, and mechanical components</div></div></div>
+        <div class="prod-item"><div class="prod-ic">🖨️</div><div><div class="prod-name">Digital Machine Parts</div><div class="prod-sub">Drums, fusers, belts, and electronic components</div></div></div>
+        <div class="prod-item"><div class="prod-ic">🎨</div><div><div class="prod-name">Printing Inks</div><div class="prod-sub">CMYK process inks, UV inks, and specialty coatings</div></div></div>
+        <div class="prod-item"><div class="prod-ic">📄</div><div><div class="prod-name">Paper & Media</div><div class="prod-sub">Art paper, bond, vinyl, canvas, and specialty stocks</div></div></div>
+        <div class="prod-item"><div class="prod-ic">🔧</div><div><div class="prod-name">Maintenance Supplies</div><div class="prod-sub">Cleaning solutions, lubricants, and maintenance kits</div></div></div>
+      </div>
+    </div>
+    <div class="big-text-visual r-r">
+      <div class="btv-box">
+        <div class="btv-label">Complete Print Supply House</div>
+        <div class="btv-giant">One<br/><span>Stop.</span></div>
+        <div class="btv-desc">Whether you need a ream of premium coated paper, a drum unit for your digital press, or CMYK inks for your offset machine — Color Point has it in stock and ready for you today.</div>
+        <div class="supply-tags">
+          <span class="sup-tag">Art Paper</span>
+          <span class="sup-tag">Bond Paper</span>
+          <span class="sup-tag">Vinyl Media</span>
+          <span class="sup-tag">UV Inks</span>
+          <span class="sup-tag">Process Inks</span>
+          <span class="sup-tag">Offset Plates</span>
+          <span class="sup-tag">Print Blankets</span>
+          <span class="sup-tag">Drum Units</span>
+          <span class="sup-tag">Toners</span>
+          <span class="sup-tag">Fuser Units</span>
+          <span class="sup-tag">Stationery</span>
+          <span class="sup-tag">Packaging Film</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="whyus" id="why">
+  <div class="whyus-bg-text">QUALITY</div>
+  <div class="r">
+    <div class="section-eyebrow">Why Color Point</div>
+    <h2 class="section-h">The Standard Every<br/><em>Printer</em> Should <strong>Meet</strong></h2>
+  </div>
+  <div class="whyus-grid r">
+    <div class="why-card">
+      <div>
+        <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="wc-featured-num">20+</div>
+        <div class="wc-featured-txt">Years of hands-on expertise across every print format, technique, and material — making Color Point the most experienced print house in Rwanda.</div>
+      </div>
+      <div>
+        <div class="wc-title" style="color:white;font-size:28px;margin-bottom:14px">Trusted by hundreds of businesses across Rwanda since 2003</div>
+        <p style="font-size:14px;color:rgba(255,255,255,0.75);line-height:1.75;font-weight:300">From multinational corporations and government agencies to NGOs, startups, and individuals — our client list spans every sector. We treat every job — large or small — with the same dedication to excellence.</p>
+        <!-- ═══════════════════════════════════════════════════
+             IMAGE 7 — Why Us / Team or facility photo
+             Suggested: team photo, finished packaging, quality check
+             Replace: src="YOUR_IMAGE_7.jpg"
+        ═══════════════════════════════════════════════════ -->
+        <div class="why-img-wrap" style="margin-top:24px">
+          <img src="zur1.jpg" alt="Color Point team at work"/>
+        </div>
+      </div>
+    </div>
+    <div class="why-card">
+      <div class="wc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <div class="wc-title">Fast Turnaround</div>
+      <div class="wc-body">We understand that deadlines are non-negotiable. Our streamlined production workflow and skilled team ensure your jobs are delivered on time — rush options always available.</div>
+    </div>
+    <div class="why-card">
+      <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
+      <div class="wc-title">Uncompromising Quality</div>
+      <div class="wc-body">Every print is color-proofed, quality-checked, and inspected before leaving our facility. We don't cut corners — we cut paper. Precisely.</div>
+    </div>
+    <div class="why-card">
+      <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M9 22V12h6v10"/></svg></div>
+      <div class="wc-title">Full In-House Production</div>
+      <div class="wc-body">No outsourcing. From prepress to press to finishing — everything happens under one roof, giving you faster turnaround, better consistency, and total quality control.</div>
+    </div>
+    <div class="why-card">
+      <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="wc-title">Dedicated Client Support</div>
+      <div class="wc-body">A real person handles your account from start to finish. No call centers, no confusion — just direct communication and genuine care for your project outcome.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="r">
+    <div class="section-eyebrow">Client Voices</div>
+    <h2 class="section-h">What Our Clients<br/><strong>Say About Us</strong></h2>
+  </div>
+  <div class="test-grid r">
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">Color Point delivered our annual report on an incredibly tight deadline — 2,000 copies, full color, perfect binding. The quality was outstanding and the team kept us informed throughout.</div>
+      <div class="test-divider"></div>
+      <div class="test-name">Amina K.</div>
+      <div class="test-role">Communications Director, NGO Kigali</div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">We've been sourcing our office stationery and printer consumables from Color Point for years. Reliable supply, competitive prices, and a team that actually knows printing inside out.</div>
+      <div class="test-divider"></div>
+      <div class="test-name">Jean-Pierre M.</div>
+      <div class="test-role">Operations Manager, Tech Company</div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">Our brand refresh required new signage, packaging, and promotional materials all at once. Color Point handled every element beautifully — consistent colors, premium feel, right on budget.</div>
+      <div class="test-divider"></div>
+      <div class="test-name">Grace N.</div>
+      <div class="test-role">Founder, Retail Brand Rwanda</div>
+    </div>
+  </div>
+  <!-- ═══════════════════════════════════════════════════
+       IMAGE 8 — Work showcase / full-width below testimonials
+       Suggested: finished printed packaging or brand identity spread
+       Replace: src="YOUR_IMAGE_8.jpg"
+  ═══════════════════════════════════════════════════ -->
+  <div class="svc-feature-img r" style="margin-top:60px;border-radius:8px;overflow:hidden">
+    <img src="large.jpeg" alt="Color Point finished print work showcase"/>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <div class="cta-label">Start Today</div>
+  <h2 class="cta-title">Ready to Print<br/><strong>Something Great?</strong></h2>
+  <p class="cta-sub">Whether you have a brief ready or just an idea in your head — our team is ready to help bring it to life with precision and passion.</p>
+  <div class="cta-buttons">
+    <a href="#contact" class="btn-cta-white">Get a Free Quote</a>
+    <a href="tel:+250000000000" class="btn-cta-outline">Call Us Today</a>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="r-l">
+    <div class="section-eyebrow">Get In Touch</div>
+    <h2 class="section-h">Let's Build<br/>Your Next<br/><em>Print Project</em></h2>
+    <p class="section-body">Reach out for a quote, a consultation, or just a conversation about what's possible. We respond quickly — because your time matters.</p>
+    <div class="contact-meta">
+      <div class="contact-detail">
+        <div class="cd-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><div class="cd-label">Location</div><div class="cd-value">Kigali, Rwanda</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.12 1.2a2 2 0 012-1.2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.09 6.09l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7a2 2 0 011.72 2.03z"/></svg></div>
+        <div><div class="cd-label">Phone</div><div class="cd-value">+250 (0) 000 000 000</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+        <div><div class="cd-label">Email</div><div class="cd-value">info@colorpointprinters.rw</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div><div class="cd-label">Working Hours</div><div class="cd-value">Mon – Sat: 8:00 AM – 6:00 PM</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- ═══════════════════════════════════════════════════
+       IMAGE 9 — Contact section photo
+       Suggested: your shopfront / reception / team greeting
+       Replace: src="YOUR_IMAGE_9.jpg"
+  ═══════════════════════════════════════════════════ -->
+  <div class="about-photo-frame r-r" style="margin-top:0;max-width:100%">
+    <img src="map.png" alt="Color Point Kigali office"/>
+  </div>
+  <div class="contact-form-wrap r-r">
+    <div class="cf-title">Request a Quote</div>
+    <div class="cf-row">
+      <div class="cf-group"><label>Full Name</label><input type="text" placeholder="Your full name"/></div>
+      <div class="cf-group"><label>Company / Organisation</label><input type="text" placeholder="Company name (optional)"/></div>
+    </div>
+    <div class="cf-row">
+      <div class="cf-group"><label>Phone Number</label><input type="tel" placeholder="+250 …"/></div>
+      <div class="cf-group"><label>Email Address</label><input type="email" placeholder="you@example.com"/></div>
+    </div>
+    <div class="cf-group"><label>Service Required</label>
+      <select>
+        <option value="">Select a service…</option>
+        <option>Offset Printing</option>
+        <option>Digital Printing</option>
+        <option>Banners & Signage</option>
+        <option>Branding & Promotional Items</option>
+        <option>Finishing Services</option>
+        <option>Packaging</option>
+        <option>Stationery & Office Supplies</option>
+        <option>Printing Spare Parts & Materials</option>
+        <option>Multiple Services</option>
+        <option>Other / Not Sure</option>
+      </select>
+    </div>
+    <div class="cf-group"><label>Project Details</label><textarea placeholder="Describe your project — quantity, size, format, deadline, and any other details…"></textarea></div>
+    <button class="cf-submit" onclick="this.innerHTML='✓ Message Sent — We\'ll be in touch!'">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send Request
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<!-- ═══════════════════════════════════════════════════════
+     IMAGE 10 — Full-width footer topper image
+     Suggested: wide aerial / environment / Kigali cityscape
+     or a dramatic shot of your best printed work
+     Replace: src="YOUR_IMAGE_10.jpg"
+═══════════════════════════════════════════════════════ -->
+<div style="width:100%;height:320px;overflow:hidden;display:block">
+  <img src="flower1.png" alt="Color Point General Printers — Kigali Rwanda" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block"/>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0">
+        <div class="nav-logo-mark"><svg viewBox="0 0 20 20" style="width:20px;height:20px;fill:white"><path d="M2 4h16v2H2V4zm0 4h16v2H2V8zm0 4h10v2H2v-2zm0 4h6v2H2v-2z"/></svg></div>
+        <div class="nav-logo-words"><strong style='color:var(--ink)'>Color Point</strong><small>General Printers</small></div>
+      </div>
+      <p class="footer-brand-desc">Rwanda's most complete printing and branding house. Serving clients across all sectors with precision, passion, and 20+ years of craftsmanship since 2003.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+        <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="fc-title">Services</div>
+      <ul class="fc-list">
+        <li><a href="#">Offset Printing</a></li>
+        <li><a href="#">Digital Printing</a></li>
+        <li><a href="#">Banners & Signage</a></li>
+        <li><a href="#">Branding & Identity</a></li>
+        <li><a href="#">Finishing Services</a></li>
+        <li><a href="#">Packaging</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fc-title">Products</div>
+      <ul class="fc-list">
+        <li><a href="#">Office Stationery</a></li>
+        <li><a href="#">Offset Spare Parts</a></li>
+        <li><a href="#">Digital Machine Parts</a></li>
+        <li><a href="#">Printing Inks</a></li>
+        <li><a href="#">Paper & Media</a></li>
+        <li><a href="#">Maintenance Supplies</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fc-title">Company</div>
+      <ul class="fc-list">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#why">Why Color Point</a></li>
+        <li><a href="#contact">Get a Quote</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="fb-copy">© 2025 <span>Color Point General Printers</span>. All rights reserved. Kigali, Rwanda.</span>
+    <span class="fb-est">Est. 2003 · Formerly Your Printer</span>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animRing(){rx+=(mx-rx)*0.85;ry+=(my-ry)*0.85;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animRing)}animRing();
+document.querySelectorAll('a,button,.svc-card,.why-card,.test-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';curR.style.width='60px';curR.style.height='60px';curR.style.opacity='0.3'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';curR.style.width='36px';curR.style.height='36px';curR.style.opacity='0.6'});
+});
+
+// Loader
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('done')},1600)});
+
+// Nav scroll
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})});
+
+// Reveal on scroll
+const io=new IntersectionObserver((entries)=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('v'),i*80);io.unobserve(e.target)}})},{threshold:0.1});
+document.querySelectorAll('.r,.r-l,.r-r').forEach(el=>io.observe(el));
+
+// Ink canvas
+const canvas=document.getElementById('ink-canvas'),ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
+const drops=[];
+for(let i=0;i<8;i++)drops.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*120+60,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,a:Math.random()*Math.PI*2});
+function drawInk(){ctx.clearRect(0,0,canvas.width,canvas.height);drops.forEach(d=>{ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);const g=ctx.createRadialGradient(0,0,0,0,0,d.r);g.addColorStop(0,'rgba(232,96,26,0.18)');g.addColorStop(1,'rgba(232,96,26,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,d.r,d.r*0.6,0,0,Math.PI*2);ctx.fill();ctx.restore();d.x+=d.vx;d.y+=d.vy;d.a+=0.001;if(d.x<-200)d.x=canvas.width+200;if(d.x>canvas.width+200)d.x=-200;if(d.y<-200)d.y=canvas.height+200;if(d.y>canvas.height+200)d.y=-200});requestAnimationFrame(drawInk)}
+drawInk();
+</script>
+</body>
+</html>
